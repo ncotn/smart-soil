@@ -47,11 +47,23 @@ class AuthService {
     final users = _readUsers(prefs);
 
     if (users.containsKey(normalizedEmail)) {
-      return 'An account with this email already exists.';
+      return 'An account with this email already exists. Please log in instead.';
     }
 
     final salt = _generateSalt();
     final hash = _hashPassword(password: password, salt: salt);
+
+    // When a Firebase database is configured, also check there: an
+    // account registered on another device must count as "already
+    // exists" here too, instead of silently creating a second,
+    // conflicting local account for the same email.
+    final firebaseUser = await _fetchUserFromFirebase(normalizedEmail);
+    if (firebaseUser != null) {
+      users[normalizedEmail] = firebaseUser;
+      await prefs.setString(_usersKey, jsonEncode(users));
+      return 'An account with this email already exists. Please log in instead.';
+    }
+
     users[normalizedEmail] = {
       'salt': salt,
       'hash': hash,
