@@ -26,6 +26,11 @@ A comprehensive Internet-of-Things (IoT) smart agriculture solution built for Fi
    * Custom sparkline area curve showing historical moisture changes, peak/trough records, and reference threshold lines.
 7. **Firebase & ESP32 Configuration**:
    * Settings view to update your Firebase Realtime Database URL, check pinout references, and adjust calibration constants.
+8. **Login & Registration**:
+   * Login and registration pages (`lib/ui/features/auth/views/`).
+   * Email + password with validation (valid email, password min 6 characters, confirm password on registration), show/hide password, and error messages.
+   * The app opens on the login page when logged out and goes to the dashboard after login; log out from the dashboard app bar.
+   * Accounts are stored locally on the device only — credentials are **encrypted, never in plain text**: each account gets a per-user random salt, and only the salt and the SHA-256 hash of (salt + password) are stored (see `lib/data/services/auth_service.dart`). Login re-hashes the entered password with the stored salt and compares hashes. No Firebase Auth / backend account is used, and accounts do not sync across devices.
 
 ---
 
@@ -37,10 +42,15 @@ smart_irrigation_app/
 │   ├── main.dart                                  # App entry point & theme configuration
 │   ├── data/
 │   │   ├── models/moisture_reading.dart           # Domain data models & status logic
-│   │   └── services/firebase_service.dart         # Live Firebase stream & REST polling
+│   │   └── services/
+│   │       ├── firebase_service.dart              # Live Firebase stream & REST polling
+│   │       └── auth_service.dart                  # Local login/register, salted SHA-256 hashes
 │   └── ui/
 │       ├── core/theme.dart                        # Obsidian dark mode palette & design tokens
 │       ├── features/
+│       │   ├── auth/views/
+│       │   │   ├── login_view.dart                # Login page
+│       │   │   └── register_view.dart             # Registration page
 │       │   ├── dashboard/
 │       │   │   ├── view_models/irrigation_view_model.dart # MVVM state management
 │       │   │   ├── views/dashboard_view.dart              # Main dashboard screen

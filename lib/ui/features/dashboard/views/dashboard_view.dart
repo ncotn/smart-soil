@@ -11,8 +11,9 @@ import 'package:smart_irrigation_app/ui/features/settings/settings_view.dart';
 
 class DashboardView extends StatelessWidget {
   final IrrigationViewModel viewModel;
+  final VoidCallback? onLogout;
 
-  const DashboardView({super.key, required this.viewModel});
+  const DashboardView({super.key, required this.viewModel, this.onLogout});
 
   @override
   Widget build(BuildContext context) {
@@ -95,6 +96,44 @@ class DashboardView extends StatelessWidget {
                   );
                 },
               ),
+              if (onLogout != null)
+                IconButton(
+                  icon: const Icon(Icons.logout_rounded, color: Colors.white70),
+                  tooltip: 'Log Out',
+                  onPressed: () async {
+                    final confirmed = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        backgroundColor: const Color(0xFF131B2E),
+                        title: const Text(
+                          'Log Out',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                        content: const Text(
+                          'Are you sure you want to log out?',
+                          style: TextStyle(color: Color(0xFF94A3B8)),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: const Text(
+                              'Cancel',
+                              style: TextStyle(color: Color(0xFF94A3B8)),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, true),
+                            child: const Text(
+                              'Log Out',
+                              style: TextStyle(color: Color(0xFFEF4444)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirmed == true) onLogout!();
+                  },
+                ),
               const SizedBox(width: 8),
             ],
           ),
