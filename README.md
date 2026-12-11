@@ -30,7 +30,8 @@ A comprehensive Internet-of-Things (IoT) smart agriculture solution built for Fi
    * Login and registration pages (`lib/ui/features/auth/views/`).
    * Email + password with validation (valid email, password min 6 characters, confirm password on registration), show/hide password, and error messages.
    * The app opens on the login page when logged out and goes to the dashboard after login; log out from the dashboard app bar.
-   * Accounts are stored locally on the device only — credentials are **encrypted, never in plain text**: each account gets a per-user random salt, and only the salt and the SHA-256 hash of (salt + password) are stored (see `lib/data/services/auth_service.dart`). Login re-hashes the entered password with the stored salt and compares hashes. No Firebase Auth / backend account is used, and accounts do not sync across devices.
+   * Accounts are stored locally on the device — credentials are **encrypted, never in plain text**: each account gets a per-user random salt, and only the salt and the SHA-256 hash of (salt + password) are stored (see `lib/data/services/auth_service.dart`). Login re-hashes the entered password with the stored salt and compares hashes.
+   * **Firebase sync:** once a real Firebase Realtime Database URL is set in Settings (the same URL the sensor data uses), registration also stores the same hashed credentials — email, salt and password hash only, never the plain password — under the `users` node in Firebase (each user keyed by the base64url encoding of their email). Login then works even when the account is not on the device yet: the hashed record is fetched from Firebase, verified the same way, and cached locally. While the database URL is still the placeholder, auth stays local-only and a failed Firebase write never blocks registration or login. No Firebase Auth / backend account is used.
 
 ---
 

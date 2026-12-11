@@ -23,7 +23,11 @@ void main() {
   // Initialize service & viewmodel
   final dataService = IrrigationDataService();
   final viewModel = IrrigationViewModel(dataService: dataService);
-  final authService = AuthService();
+  final authService = AuthService(
+    // Auth reads the live Firebase URL, so a URL entered in Settings
+    // also enables Firebase sync of the hashed credentials.
+    databaseUrlProvider: () => dataService.databaseUrl,
+  );
 
   runApp(SmartIrrigationApp(viewModel: viewModel, authService: authService));
 }
